@@ -3,7 +3,6 @@
  * It provides functions for the user to register, log in, and log out,
  * all of which update the token in state.
  */
-
 import { createContext, useContext, useState } from "react";
 
 // import.meta.env allows us to access environment variables,
@@ -16,17 +15,22 @@ export function AuthProvider({ children }) {
   const [token, setToken] = useState();
 
   const register = async (credentials) => {
-    const response = await fetch(API + "/users/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(credentials),
-    });
-    const result = await response.json();
-    if (!response.ok) {
-      throw Error(result.message);
-    }
-    setToken(result.token);
-  };
+  const response = await fetch(API + "/users/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(credentials),
+  });
+  console.log("API is:", API);
+  const text = await response.text();
+  console.log("status:", response.status, "body:", text);
+
+  const result = text ? JSON.parse(text) : {};
+
+  if (!response.ok) {
+    throw Error(result.message || `Request failed with status ${response.status}`);
+  }
+  setToken(result.token);
+};
 
   const login = async (credentials) => {
     const response = await fetch(API + "/users/login", {
